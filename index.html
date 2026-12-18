@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReHAM — Receding-Horizon Harness for Agentic Manipulation</title>
+  <meta name="claude:search" content="Project page for ReHAM, a plug-and-play execution harness that lets foundation-model agents control robot arms quickly, with few model queries and checked motions. It explains the motivation and the division of labor between agent, harness, planner and controller, with simulation and robot videos of drawers, doors, knobs, conveyor belts, shape assembly and unknown cabinet mechanisms. Styled like an academic research project page.">
+  <meta name="description" content="ReHAM is a plug-and-play harness that lets foundation-model agents manipulate quickly, with few queries, and with every motion checked: a clear division of labor between agent, harness, planner and compliant controller.">
+  <meta name="theme-color" content="#5b4a9e">
+  <link rel="canonical" href="https://seanliu7081.github.io/reham/">
+  <meta property="og:title" content="ReHAM — Receding-Horizon Harness for Agentic Manipulation">
+  <meta property="og:description" content="A plug-and-play harness for foundation-model agents: fast, few queries, and every motion checked.">
+  <meta property="og:image" content="https://seanliu7081.github.io/reham/assets/img/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b4a9e'/%3E%3Cpath d='M9 24V9h6.5a4.5 4.5 0 010 9H9m6.5 0L22 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='10' r='3' fill='%23c05621'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#idea">Skip to content</a>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="wordmark" href="#top">Re<span>HAM</span><i></i></a>
+    <nav aria-label="Main navigation">
+      <a href="#idea">Idea</a><a href="#design">Design</a><a href="#contact">Contact-rich</a><a href="#reactive">Reactive</a><a href="#mystery">Mystery</a><a href="#robots">Robots</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <p class="eyebrow">AGENTIC ROBOT MANIPULATION</p>
+  <h1>Re<span>HAM</span></h1>
+  <p class="paper-title">Receding-Horizon Harness<br> for Agentic Manipulation</p>
+  <!-- Authors and affiliations go here once the paper is public, in the same markup as the Past2Next page:
+  <div class="authors"><span><a href="https://seanliu7081.github.io/">Haotian Liu</a><sup>1</sup></span> ...</div>
+  <p class="affiliations"><span><sup>1</sup> ...</span></p> -->
+  <p class="tagline">A plug-and-play harness that lets a foundation-model agent work a robot arm quickly, with few queries, and with every motion checked before it runs.</p>
+  <div class="hero-actions">
+    <a class="button primary" href="#contact">Watch it work</a>
+    <a class="button" href="#design">See the design</a>
+    <button class="button" type="button" disabled>Paper · Coming soon</button>
+    <button class="button" type="button" disabled>Code · Coming soon</button>
+  </div>
+  <figure class="hero-figure">
+    <a class="figure-link" href="assets/img/teaser.webp" aria-label="Enlarge the ReHAM teaser figure"><img src="assets/img/teaser.webp" width="1662" height="1167" fetchpriority="high" alt="A simulated Franka arm puts a mug in a microwave in one zero-shot episode of 14 agent queries: (1) the agent grounds the mug handle in 3D and plans the grasp; (2) TRACE carries the mug past a sauce bottle along a certified path; (3) a contact insertion stops near the microwave roof and the agent replans; (4) compliant pushes follow the door's hinge arc to close it."></a>
+    <figcaption>One zero-shot episode, 14 agent queries. The agent picks out the mug in 3D, the planner carries it past clutter without touching anything, a guarded insertion stops near the microwave roof and the agent replans, and compliant pushes let the door's hinge guide the hand closed.</figcaption>
+  </figure>
+</section>
+
+<section id="idea" class="section wrap">
+  <div class="intro">
+    <div><p class="eyebrow">01 / THE IDEA</p><h2>Agents can plan the task.<br> Who keeps the arm safe?</h2></div>
+    <div class="prose">
+      <p class="lead">Foundation-model agents can already work out what a manipulation task needs. ReHAM lets them act on a robot <em>quickly, with few queries, and with motions that are checked before they run.</em></p>
+      <p>Asking the agent for every small motion makes even simple tasks slow, and every spatial slip costs another round of corrections. Letting it emit a few target poses is faster, but a pose alone cannot say whether the robot should keep clear of a surface or press against it. A single collision rule then either lets the arm hit things on the way or refuses the contact the task needs.</p>
+      <p>ReHAM sits between the agent and the robot. The agent decides what to do, a few labelled motions at a time. The harness measures, plans, checks and executes them, and hands control back when something worth looking at happens. It needs no demonstrations, no fine-tuning and no object models: camera images, robot state and a frozen agent are enough.</p>
+    </div>
+  </div>
+
+  <div class="ways" aria-label="Three ways to drive a robot with an agent">
+    <article class="way">
+      <span class="tag">STEP BY STEP</span>
+      <h3>The agent commands every small motion.</h3>
+      <p>Each nudge waits for a model reply, and a 3D slip seen in a 2D image takes several more.</p>
+      <p class="verdict bad">Slow, and dozens of queries per task.</p>
+    </article>
+    <article class="way">
+      <span class="tag">WAYPOINTS, ONE RULE</span>
+      <h3>The agent outputs target poses.</h3>
+      <p>Every motion is checked the same way, whether it should avoid a surface or touch it.</p>
+      <p class="verdict bad">Collides in transit, or blocks intended contact.</p>
+    </article>
+    <article class="way ours">
+      <span class="tag">REHAM</span>
+      <h3>The agent outputs short batches of labelled motions.</h3>
+      <p>Each motion is marked transit or contact, so the harness can verify and execute it the right way, and stop to report when it must.</p>
+      <p class="verdict">Few queries, checked motion, contact where it is meant.</p>
+    </article>
+  </div>
+
+  <div class="metrics" aria-label="Preliminary results on Libero10-Collision">
+    <div><span class="tag">SAFE</span><strong>74<span>%</span></strong><p>success without collision</p><small>AMP1 49% · step-wise Astranomy 3%</small></div>
+    <div><span class="tag">FEW QUERIES</span><strong>12</strong><p>agent queries per success</p><small>AMP1 32.9 · Astranomy 75</small></div>
+    <div><span class="tag">FAST</span><strong>2.7<span>×</span></strong><p>faster than step-wise control</p><small>233 s vs 623 s per task · AMP1 217 s</small></div>
+  </div>
+  <p class="note">Preliminary simulation results on Libero10-Collision: the ten LIBERO-10 tasks, ten episodes each, with shifted layouts and added obstacles that block the usual paths. Time and queries are averaged over collision-free successes.</p>
+</section>
+
+<section id="design" class="section wrap">
+  <div class="section-heading">
+    <div><p class="eyebrow">02 / DESIGN</p><h2>A clear division of labor.</h2></div>
+    <p>Each part does what it is good at, and talks to the next through a small, fixed interface.</p>
+  </div>
+
+  <div class="roles">
+    <article>
+      <span class="role-kicker">Decides what</span>
+      <h3>Agent</h3>
+      <p>Reads the scene and the task, and writes the next few moves.</p>
+      <dl><dt>Sees</dt><dd>The instruction, external and wrist images, robot state, the last report.</dd><dt>Says</dt><dd>Which pixels to measure, then a short batch of targets, each labelled transit or contact, up to a checkpoint.</dd></dl>
+    </article>
+    <article>
+      <span class="role-kicker">Measures, routes, guards</span>
+      <h3>Harness</h3>
+      <p>Turns pointed pixels into 3D points with depth, keeps a live map of free, occupied and unseen space, and sends each motion to the right executor.</p>
+      <dl><dt>Every tick</dt><dd>One safety gate for all commands.</dd><dt>On a stop</dt><dd>Drops the rest of the batch and reports back with fresh images.</dd></dl>
+    </article>
+    <article>
+      <span class="role-kicker">Executes transit</span>
+      <h3>Planner (TRACE)</h3>
+      <p>Finds a path for the whole arm and anything it holds, and certifies it clear of the map before the robot moves.</p>
+      <dl><dt>Gets</dt><dd>Ranked target poses, the map, the held object.</dd><dt>Returns</dt><dd>A certified path, or no motion at all and the reason why.</dd></dl>
+    </article>
+    <article>
+      <span class="role-kicker">Executes contact</span>
+      <h3>Compliant controller</h3>
+      <p>Leads the hand a few millimetres at a time, so force stays bounded without any surface model, and lets a hinge or rail steer it.</p>
+      <dl><dt>Gets</dt><dd>A local target, a few centimetres away.</dd><dt>Returns</dt><dd>Arrived, or stopped on stall, force spike, slip or shrinking clearance.</dd></dl>
+    </article>
+  </div>
+
+  <figure class="research-figure">
+    <a class="figure-link" href="assets/img/loop.webp" aria-label="Enlarge the ReHAM loop figure"><img src="assets/img/loop.webp" width="2142" height="883" loading="lazy" alt="The ReHAM loop. Observe: external and wrist RGB plus robot state. Plan: the agent sets target points and motion types; a 3D measurement tool turns chosen pixels into measured points using depth. The agent issues motion commands, such as reach pre-grasp (transit), approach handle (contact, close gripper), lift mug (contact) and a check-grasp checkpoint. Execute: transit goes to the TRACE planner, which certifies a path for the arm and held object; contact goes to compliant control, which bounds the setpoint lead and stops on sensed events. A stop or checkpoint returns a typed report and fresh images to the agent."></a>
+    <figcaption>One planning cycle. The agent points and sequences, the harness measures, and each motion runs on the executor that suits it. Any stop or checkpoint drops the remaining motions and returns a report with fresh images, so the next plan starts from what actually happened.</figcaption>
+  </figure>
+
+  <div class="loops">
+    <div><span class="tag">TWO LOOPS</span><h3>The agent decides what. The harness decides how, and when to stop.</h3><p>A slow loop runs the agent once per batch of motions. A fast loop runs planning, control and safety checks on every control tick, with no model in the way.</p></div>
+    <div class="loop-stats">
+      <div><strong>1 query</strong><span>plans a batch of motions</span></div>
+      <div><strong>15–20 Hz</strong><span>planning, control and checks</span></div>
+      <div><strong>1 gate</strong><span>that every command passes</span></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="sub-head"><span class="tag">TRANSIT AND CONTACT</span><h3>Same centimetre error. Two right answers.</h3><p>A target from the agent can be a few centimetres off. What to do about that depends on whether contact is intended, so the agent labels every motion and the harness never has to guess.</p></div>
+    <div class="modes">
+      <div class="mode transit"><span class="tag">TRANSIT</span><h3>Move through free space. Keep a margin.</h3><p>TRACE checks the whole arm and the held object against the live 3D map. It backs targets off surfaces to a safe standoff, simulates the real controller so the elbow cannot swing into clutter, and crosses camera blind spots slowly. Nothing moves until the path is certified.</p></div>
+      <div class="mode contact"><span class="tag">CONTACT</span><h3>Touch on purpose. Yield to the world.</h3><p>Grasp, insert, push, pull, turn. The controller absorbs the error with bounded force and softens sideways, so a door or drawer guides the hand along its own path. Fingers may touch the target; the palm and arm stay guarded.</p></div>
+    </div>
+    <div class="stopline"><b>Stops become information</b><p>When a check fails, the robot stops and the agent gets a typed report: why it stopped, where the hand is, how far it got, how the force changed and which way is clear. It replans from the real outcome, not from what it expected.</p></div>
+    <div class="figure-pair">
+      <figure class="research-figure"><a class="figure-link" href="assets/img/trace.webp" aria-label="Enlarge the TRACE figure"><img src="assets/img/trace.webp" width="2142" height="717" loading="lazy" alt="Three transit problems TRACE resolves: backing a goal that sits too close to a surface off to a standoff pose; rolling out the closed-loop controller to reject paths where the arm swings into obstacles; and crossing camera blind spots, shown in blue, at a guarded low speed."></a><figcaption>Transit checks for a zero-shot agent: back off targets that sit too close to a surface, roll out the real controller so the whole arm stays clear, and cross camera blind spots (blue) slowly.</figcaption></figure>
+      <figure class="research-figure"><a class="figure-link" href="assets/img/episode.webp" aria-label="Enlarge the episode figure"><img src="assets/img/episode.webp" width="2142" height="613" loading="lazy" alt="A simulated rollout over 14 queries: grasp the mug; transit past an added obstacle and stop when the palm nears the microwave roof; replan from the stop report to lower and push the mug inside; close the door with compliant pushes; verify completion."></a><figcaption>A stop in action. The palm nears the microwave roof (crimson ring), the robot stops, and the agent replans from the report to lower the mug and push it inside before closing the door.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section wrap">
+  <div class="section-heading">
+    <div><p class="eyebrow">03 / CONTACT-RICH TASKS</p><h2>Doors, drawers and knobs,<br> zero-shot.</h2></div>
+    <p>Articulated objects make the hand follow a path that nobody modelled. With compliant contact, the mechanism steers the hand, so the agent only has to say where to push.</p>
+  </div>
+  <div class="clips four">
+    <figure class="clip"><video muted loop playsinline preload="none" width="512" height="512" poster="assets/videos/libero-microwave.jpg" aria-label="Simulated Franka arm puts a mug in a microwave and closes the door"><source src="assets/videos/libero-microwave.mp4" type="video/mp4"></video>
+      <figcaption><strong>Microwave door</strong><q>Place the yellow and white mug in the microwave and close it.</q><span class="facts">14 queries · <span class="ok">collision-free success</span></span></figcaption></figure>
+    <figure class="clip"><video muted loop playsinline preload="none" width="512" height="512" poster="assets/videos/libero-drawer.jpg" aria-label="Simulated Franka arm puts a bowl in the bottom drawer and closes it"><source src="assets/videos/libero-drawer.mp4" type="video/mp4"></video>
+      <figcaption><strong>Bottom drawer</strong><q>Place the black bowl in the bottom drawer of the cabinet and close it.</q><span class="facts">10 queries · <span class="ok">collision-free success</span></span></figcaption></figure>
+    <figure class="clip"><video muted loop playsinline preload="none" width="512" height="512" poster="assets/videos/libero-stove.jpg" aria-label="Simulated Franka arm turns the stove knob and puts the moka pot on the stove"><source src="assets/videos/libero-stove.mp4" type="video/mp4"></video>
+      <figcaption><strong>Stove knob</strong><q>Turn on the stove and place the moka pot on it.</q><span class="facts">9 queries · <span class="ok">collision-free success</span></span></figcaption></figure>
+    <figure class="clip"><video muted loop playsinline preload="none" width="512" height="512" poster="assets/videos/libero-mugs.jpg" aria-label="Simulated Franka arm places two mugs on two plates around an added obstacle"><source src="assets/videos/libero-mugs.mp4" type="video/mp4"></video>
+      <figcaption><strong>Clutter and an added obstacle</strong><q>Place the white mug on the left plate and place the yellow and white mug on the right plate.</q><span class="facts">9 queries · <span class="ok">collision-free success</span></span></figcaption></figure>
+  </div>
+  <p class="note">Libero10-Collision in simulation, Franka Panda, live agent. Videos play at 2× and show robot motion only; the agent's thinking time between queries is cut. Click a video to pause it.</p>
+</section>
+
+<section id="reactive" class="section wrap">
+  <div class="section-heading">
+    <div><p class="eyebrow">04 / REHAM REACTIVE</p><h2>When the world<br> keeps moving.</h2></div>
+    <p>ReHAM Reactive takes the harness to parts on conveyors and turntables, and to goals that are shapes rather than places.</p>
+  </div>
+  <div class="intro">
+    <div><span class="tag">THE AGENT STATES THE GOAL ONCE</span><h3>Then the harness runs on its own.</h3></div>
+    <div class="prose">
+      <p>Moving targets do not wait seconds for a model reply. So in ReHAM Reactive the agent's job shifts: before motion starts, it writes the goal once as a small graph of parts, operations and relations, such as which bar crosses which and what must line up. During the episode the harness does the rest at 20 Hz: it tracks every part from RGB-D, predicts where it will be, intercepts it in motion and checks each command, with no model calls at all.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="sub-head"><span class="tag">DYNAMIC TARGETS</span><h3>Catch it while it moves.</h3><p>Pick from a moving belt, place into a box riding on it, drop a part lengthwise into a turning slot, and recover when the belt suddenly reverses.</p></div>
+    <div class="clips two">
+      <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/reactive-belt-pick.jpg" aria-label="Head and wrist views: the arm picks a part off a moving conveyor belt"><source src="assets/videos/reactive-belt-pick.mp4" type="video/mp4"></video><figcaption><strong>Pick from a moving belt</strong><span class="facts">Head | wrist view · real time</span></figcaption></figure>
+      <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/reactive-belt-place.jpg" aria-label="Head and wrist views: the arm places a part into an open box riding on the belt"><source src="assets/videos/reactive-belt-place.mp4" type="video/mp4"></video><figcaption><strong>Place into a box riding the belt</strong><span class="facts">Head | wrist view · real time</span></figcaption></figure>
+      <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/reactive-rotary-slot.jpg" aria-label="Head and wrist views: the arm drops a part lengthwise into a slot on a turning platter"><source src="assets/videos/reactive-rotary-slot.mp4" type="video/mp4"></video><figcaption><strong>Into a turning slot, lengthwise</strong><span class="facts">Head | wrist view · real time</span></figcaption></figure>
+      <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/reactive-reversal.jpg" aria-label="Head and wrist views: the belt reverses during the approach and the arm still picks the part"><source src="assets/videos/reactive-reversal.mp4" type="video/mp4"></video><figcaption><strong>Belt reverses mid-approach</strong><span class="facts">Head | wrist view · real time</span></figcaption></figure>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="sub-head"><span class="tag">GEOMETRIC CONSTRAINTS</span><h3>Build a shape from parts you have never measured.</h3><p>"Build a T" is a constraint problem, not a place to put things. Parts arrive one by one in sizes the robot has not seen. The harness measures each one, solves the layout online, parks a part it cannot use yet in storage, and fetches it back when the layout needs it.</p></div>
+    <div class="clips two">
+      <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/reactive-t-bars.jpg" aria-label="Head and wrist views: the arm builds a T from two unequal bars, storing the crossbar and retrieving it later"><source src="assets/videos/reactive-t-bars.mp4" type="video/mp4"></video><figcaption><strong>A T from unequal bars</strong><span class="facts">Crossbar kept in storage, then retrieved · 2×</span></figcaption></figure>
+      <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/reactive-t-mixed.jpg" aria-label="Head and wrist views: the arm builds a T from parts of mixed footprints and heights"><source src="assets/videos/reactive-t-mixed.mp4" type="video/mp4"></video><figcaption><strong>A T from mixed parts</strong><span class="facts">Different footprints and heights, storage reused · 2×</span></figcaption></figure>
+    </div>
+  </div>
+  <p class="note">Simulation, Franka Panda, held-out part sizes and speeds, 20 Hz control on a real-time clock. In these clips the goal graph was written in advance; compiling it from a spoken instruction with the agent is work in progress.</p>
+</section>
+
+<section id="mystery" class="section wrap">
+  <div class="section-heading">
+    <div><p class="eyebrow">05 / MYSTERY MECHANISMS</p><h2>Same picture.<br> Different mechanism.</h2></div>
+    <p>Two cabinets look pixel-identical to the robot's cameras. One door swings on a hinge; the other slides on a rail. The instruction is the same for both: open the cabinet door that is closer to the robot.</p>
+  </div>
+  <div class="steps">
+    <article><span class="step-num">Probe</span><h3>Pull gently, as contact.</h3><p>The agent grasps the handle and asks for a short, straight pull. It is a contact motion, so force stays bounded: a wrong guess cannot tear anything off.</p></article>
+    <article><span class="step-num">Feel</span><h3>The stall is the clue.</h3><p>The pull stops early, and the stop report says how far the hand got and where it drifted. The door has answered the question the camera could not.</p></article>
+    <article><span class="step-num">Follow</span><h3>Switch to the mechanism.</h3><p>The agent reads the report and the wrist view, infers hinge or slide, and changes plan: short arc steps around the hinge, or a straight pull along the rail.</p></article>
+  </div>
+  <div class="clips two">
+    <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/mystery-hinge.jpg" aria-label="External and wrist views: the arm opens a hinged cabinet door along an arc"><source src="assets/videos/mystery-hinge.mp4" type="video/mp4"></video><figcaption><strong>It was a hinge</strong><span class="facts">The straight pull stalled after 15 mm; the agent opened the door in arc steps · 10 queries · <span class="ok">opened, no collisions</span></span></figcaption></figure>
+    <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/mystery-slide.jpg" aria-label="External and wrist views: the arm slides a cabinet door open along its rail"><source src="assets/videos/mystery-slide.mp4" type="video/mp4"></video><figcaption><strong>It was a slide</strong><span class="facts">The stalled pull had drifted 7 mm along the rail; the agent followed it · 9 queries · <span class="ok">opened, no collisions</span></span></figcaption></figure>
+  </div>
+  <p class="note">Simulation, Franka Panda, live agent. External | wrist view at 1×, robot motion only; the agent's thinking time between queries is cut.</p>
+</section>
+
+<section id="robots" class="section wrap">
+  <div class="section-heading">
+    <div><p class="eyebrow">06 / PLUG AND PLAY</p><h2>One harness,<br> different robots.</h2></div>
+    <p>The agent, the interface and the safety logic stay the same. A small robot adapter supplies the rest.</p>
+  </div>
+  <div class="robots">
+    <figure class="clip"><video muted loop playsinline preload="none" width="864" height="480" poster="assets/videos/robolab-mugs.jpg" aria-label="A simulated DROID arm in a photoreal lab scene stacks two white mugs"><source src="assets/videos/robolab-mugs.mp4" type="video/mp4"></video><figcaption><strong>RoboLab, DROID arm in Isaac Sim</strong><q>Stack the white mugs on top of each other.</q><span class="facts">18 queries · success · 2×, simulation paused while the agent thinks</span></figcaption></figure>
+    <div class="prose">
+      <p class="lead">The same core runs a simulated Franka Panda at 20 Hz, a DROID arm in RoboLab at 15 Hz, and a real 6-DoF PiPER-X arm.</p>
+      <p>A robot adapter provides only what is specific to the body:</p>
+      <ul class="adapters"><li>Cameras</li><li>Calibration</li><li>Kinematics</li><li>Drive model</li></ul>
+    </div>
+  </div>
+  <div class="sub-head"><span class="tag">REAL ROBOT</span><h3>Zero-shot on a real PiPER-X arm.</h3><p>An unseen embodiment in an unseen scene. Each recording shows the harness view: the 3D twin with live clearance readouts on the left, the head and wrist cameras, the distance to collision over time, and the agent's log.</p></div>
+  <div class="clips two real">
+    <figure class="clip"><video muted loop playsinline preload="none" width="1280" height="720" poster="assets/videos/real-fruit.jpg" aria-label="Screen recording of the ReHAM viewer: a real PiPER-X arm lifts a strawberry over a boxed light bulb onto a plate, then places a banana on the same plate"><source src="assets/videos/real-fruit.mp4" type="video/mp4"></video><figcaption><strong>Around an obstacle</strong><q>Put both strawberry and banana on the green plate.</q><span class="facts">Strawberry lifted over the boxed bulb, then the banana · about 4× speed</span></figcaption></figure>
+    <figure class="clip"><video muted loop playsinline preload="none" width="1244" height="704" poster="assets/videos/real-drawer.jpg" aria-label="Screen recording of the ReHAM viewer: a real PiPER-X arm pulls a drawer open and places a strawberry inside"><source src="assets/videos/real-drawer.mp4" type="video/mp4"></video><figcaption><strong>An articulated drawer</strong><q>Put the strawberry into the top left drawer, and close it.</q><span class="facts">Drawer pulled open, strawberry placed inside; the clip ends before the close · about 4× speed</span></figcaption></figure>
+  </div>
+  <figure class="research-figure">
+    <a class="figure-link" href="assets/img/real-robot.webp" aria-label="Enlarge the real-robot figure"><img src="assets/img/real-robot.webp" width="2100" height="725" loading="lazy" alt="Real PiPER-X arm, zero-shot. Top row, collision avoidance: put both strawberry and banana on the green plate, lifting the strawberry over a light-bulb obstacle (0 to 181 s). Bottom row, articulated object: put the strawberry into the top left drawer and close it, pulling the drawer open, dropping the strawberry in and pushing the drawer closed (0 to 158 s)."></a>
+    <figcaption>The same two tasks as stills from the paper, through to the drawer pushed closed, with no unintended collisions.</figcaption>
+  </figure>
+</section>
+</main>
+
+<footer class="wrap footer"><span>ReHAM — Receding-Horizon Harness for Agentic Manipulation</span><a href="https://seanliu7081.github.io/">Haotian Liu · Research homepage</a></footer>
+
+<dialog class="lightbox" aria-label="Enlarged figure">
+  <button class="lightbox-close" type="button" aria-label="Close">×</button>
+  <img id="lightbox-image" alt="">
+  <p id="lightbox-caption"></p>
+</dialog>
+<script src="script.js"></script>
+</body>
+</html>

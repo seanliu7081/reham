@@ -1,0 +1,2 @@
+# GitHub Pages serves this folder as-is; keep the build notes and scripts off the site.
+exclude: [README.md, tools]
