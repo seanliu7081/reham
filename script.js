@@ -2,7 +2,7 @@
 // Progressive enhancement: every figure and video works without JavaScript.
 {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const videos = [...document.querySelectorAll('.clip video')];
+  const videos = [...document.querySelectorAll('.clip video:not([controls])')];
 
   // Videos play while on screen and pause when scrolled away; a click toggles.
   // With reduced motion they show native controls and never start on their own.
@@ -22,6 +22,34 @@
       v.addEventListener('click', () => {
         if (v.paused) { held.delete(v); v.play().catch(() => {}); }
         else { held.add(v); v.pause(); }
+      });
+    }
+  }
+
+  // Inside-the-harness player: one video, chosen by episode and view.
+  const inside = document.getElementById('inside-video');
+  if (inside) {
+    const titles = { microwave: 'Microwave door', stove: 'Stove knob' };
+    const views = {
+      map: ['voxel map and execution', "Orange: obstacles in the voxel map. White: the arm's collision points. Yellow: the certified transit path; pink: where the hand actually went. The simulator pauses while the agent thinks, and long waits are compressed."],
+      trace: ['TRACE planning', 'One panel per transit request: end poses, the straight-line check, corridor seeds, refinement levels and the certificate. Green paths are certified; red bars show which clearance rule a rejected path broke.']
+    };
+    const state = { ep: 'microwave', view: 'map' };
+    const show = () => {
+      const name = `assets/videos/inside-${state.ep}-${state.view}`;
+      inside.poster = name + '.jpg';
+      inside.src = name + '.mp4';
+      inside.setAttribute('aria-label', `${titles[state.ep]} episode: ${views[state.view][0]} view`);
+      document.getElementById('inside-title').textContent = `${titles[state.ep]} · ${views[state.view][0]}`;
+      document.getElementById('inside-facts').textContent = views[state.view][1];
+      if (!still) inside.play().catch(() => {});
+    };
+    for (const b of document.querySelectorAll('.pick button')) {
+      b.addEventListener('click', () => {
+        const key = b.dataset.ep ? 'ep' : 'view';
+        state[key] = b.dataset[key];
+        for (const o of b.parentElement.children) o.setAttribute('aria-pressed', String(o === b));
+        show();
       });
     }
   }

@@ -166,6 +166,25 @@
       <figcaption><strong>Clutter and an added obstacle</strong><q>Place the white mug on the left plate and place the yellow and white mug on the right plate.</q><span class="facts">9 queries · <span class="ok">collision-free success</span></span></figcaption></figure>
   </div>
   <p class="note">Libero10-Collision in simulation, Franka Panda, live agent. Videos play at 2× and show robot motion only; the agent's thinking time between queries is cut. Click a video to pause it.</p>
+
+  <div class="sub inside">
+    <div class="sub-head"><span class="tag">INSIDE THE HARNESS</span><h3>The voxel map and the planner, at work.</h3><p>Two of the episodes above, replayed from their logs. The harness view shows the 3D voxel map built from both depth cameras, the arm's collision points, the cameras, and each query the agent answered. The TRACE view opens every transit request: candidate end poses, the straight-line check, the corridor seeds, each refinement level, and the certificate.</p></div>
+    <div class="pickers">
+      <div class="pick" role="group" aria-label="Episode">
+        <button type="button" aria-pressed="true" data-ep="microwave">Microwave door · 14 queries</button>
+        <button type="button" aria-pressed="false" data-ep="stove">Stove knob · 9 queries</button>
+      </div>
+      <div class="pick" role="group" aria-label="View">
+        <button type="button" aria-pressed="true" data-view="map">Voxel map and execution</button>
+        <button type="button" aria-pressed="false" data-view="trace">TRACE planning</button>
+      </div>
+    </div>
+    <figure class="clip big">
+      <video id="inside-video" controls muted playsinline preload="none" width="1920" height="1080" poster="assets/videos/inside-microwave-map.jpg" aria-label="Microwave door episode: voxel map and execution view"><source src="assets/videos/inside-microwave-map.mp4" type="video/mp4"></video>
+      <figcaption><strong id="inside-title">Microwave door · voxel map and execution</strong><span class="facts" id="inside-facts">Orange: obstacles in the voxel map. White: the arm's collision points. Yellow: the certified transit path; pink: where the hand actually went. The simulator pauses while the agent thinks, and long waits are compressed.</span></figcaption>
+    </figure>
+    <p class="note">In the TRACE view, the search between request and result is replayed by the same frozen planner on the voxel map saved at that request; the final path, certificate and outcome come from the run's own log. Use full screen to read the panels.</p>
+  </div>
 </section>
 
 <section id="reactive" class="section wrap">
