@@ -51,33 +51,26 @@
 </section>
 
 <section id="idea" class="section wrap">
-  <div class="intro">
-    <div><p class="eyebrow">01 / THE IDEA</p><h2>Agents can plan the task.<br> Who keeps the arm safe?</h2></div>
-    <div class="prose">
-      <p class="lead">Foundation-model agents can already work out what a manipulation task needs. ReHAM lets them act on a robot <em>quickly, with few queries, and with motions that are checked before they run.</em></p>
-      <p>Asking the agent for every small motion makes even simple tasks slow, and every spatial slip costs another round of corrections. Letting it emit a few target poses is faster, but a pose alone cannot say whether the robot should keep clear of a surface or press against it. A single collision rule then either lets the arm hit things on the way or refuses the contact the task needs.</p>
-      <p>ReHAM sits between the agent and the robot. The agent decides what to do, a few labelled motions at a time. The harness measures, plans, checks and executes them, and hands control back when something worth looking at happens. It needs no demonstrations, no fine-tuning and no object models: camera images, robot state and a frozen agent are enough.</p>
-    </div>
-  </div>
+  <p class="eyebrow">01 / THE IDEA</p>
+  <h2 class="question">How should a <span class="c-agent">foundation-model agent</span> and its <span class="c-harness">execution harness</span> divide responsibilities for efficient and verifiable robot manipulation?</h2>
+  <p class="answer"><span class="c-agent">The agent decides what to do.</span> <span class="c-harness">The harness plans, verifies and executes the motion.</span></p>
+  <p class="answer-sub">Zero-shot: no demonstrations, no fine-tuning, no object models.</p>
 
-  <div class="ways" aria-label="Three ways to drive a robot with an agent">
+  <div class="ways" aria-label="Three ways to split the work between agent and robot">
     <article class="way">
-      <span class="tag">STEP BY STEP</span>
-      <h3>The agent commands every small motion.</h3>
-      <p>Each nudge waits for a model reply, and a 3D slip seen in a 2D image takes several more.</p>
-      <p class="verdict bad">Slow, and dozens of queries per task.</p>
+      <span class="tag">AGENT DOES EVERYTHING</span>
+      <h3>One query for every small motion.</h3>
+      <p class="verdict bad">Slow, dozens of queries per task.</p>
     </article>
     <article class="way">
-      <span class="tag">WAYPOINTS, ONE RULE</span>
-      <h3>The agent outputs target poses.</h3>
-      <p>Every motion is checked the same way, whether it should avoid a surface or touch it.</p>
+      <span class="tag">AGENT GIVES POSES</span>
+      <h3>One collision rule for every motion.</h3>
       <p class="verdict bad">Collides in transit, or blocks intended contact.</p>
     </article>
     <article class="way ours">
       <span class="tag">REHAM</span>
-      <h3>The agent outputs short batches of labelled motions.</h3>
-      <p>Each motion is marked transit or contact, so the harness can verify and execute it the right way, and stop to report when it must.</p>
-      <p class="verdict">Few queries, checked motion, contact where it is meant.</p>
+      <h3>Short batches of motions, each labelled transit or contact.</h3>
+      <p class="verdict">Few queries, verified motion, contact where intended.</p>
     </article>
   </div>
 
@@ -86,7 +79,16 @@
     <div><span class="tag">FEW QUERIES</span><strong>12</strong><p>agent queries per success</p><small>AMP1 32.9 · Astranomy 75</small></div>
     <div><span class="tag">FAST</span><strong>2.7<span>×</span></strong><p>faster than step-wise control</p><small>233 s vs 623 s per task · AMP1 217 s</small></div>
   </div>
-  <p class="note">Preliminary simulation results on Libero10-Collision: the ten LIBERO-10 tasks, ten episodes each, with shifted layouts and added obstacles that block the usual paths. Time and queries are averaged over collision-free successes.</p>
+  <p class="note">Preliminary simulation results on Libero10-Collision: LIBERO-10 with shifted layouts and added obstacles, 100 episodes. Time and queries are averaged over collision-free successes.</p>
+
+  <div class="beyond">
+    <span class="tag">BEYOND PICK AND PLACE</span>
+    <div class="beyond-items">
+      <a href="#contact"><b>Contact-rich tasks</b><span>Doors, drawers and knobs, zero-shot.</span></a>
+      <a href="#reactive"><b>Goal-state planning, online</b><span>Build a T from parts as they arrive.</span></a>
+      <a href="#mystery"><b>Open-world investigation</b><span>Probe a cabinet to find how it opens.</span></a>
+    </div>
+  </div>
 </section>
 
 <section id="design" class="section wrap">

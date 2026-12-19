@@ -223,3 +223,25 @@ h3 { font-size: 21px; line-height: 1.3; letter-spacing: -.4px; margin: 0 0 10px;
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* Section 1: the question, its answer, and the scope strip */
+.question { max-width: 1000px; font-size: clamp(28px, 3.3vw, 40px); margin-bottom: 22px; }
+.c-agent { color: var(--agent); }
+.c-harness { color: var(--transit); }
+.answer { font-size: clamp(19px, 2vw, 23px); line-height: 1.5; font-weight: 600; letter-spacing: -.3px; margin: 0 0 6px; }
+.answer-sub { color: var(--muted); margin: 0; }
+#idea .ways { margin-top: 44px; }
+.beyond { margin-top: 52px; }
+.beyond-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.beyond a { display: block; border-top: 2px solid var(--line); padding-top: 14px; color: var(--ink); }
+.beyond a:nth-child(1) { border-color: var(--contact); }
+.beyond a:nth-child(2) { border-color: var(--transit); }
+.beyond a:nth-child(3) { border-color: var(--agent); }
+.beyond a:hover { text-decoration: none; }
+.beyond a:hover b { color: var(--agent); }
+.beyond b { display: block; font-size: 17px; font-weight: 650; }
+.beyond b::after { content: " \2192"; color: var(--agent); }
+.beyond a span { display: block; font-size: 15px; color: var(--muted); }
+@media (max-width: 760px) {
+  .beyond-items { grid-template-columns: 1fr; }
+}
