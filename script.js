@@ -31,8 +31,8 @@
   if (inside) {
     const titles = { microwave: 'Microwave door', stove: 'Stove knob' };
     const views = {
-      map: ['voxel map and execution', "Orange: obstacles in the voxel map. White: the arm's collision points. Yellow: the certified transit path; pink: where the hand actually went. The simulator pauses while the agent thinks, and long waits are compressed."],
-      trace: ['TRACE planning', 'One panel per transit request: end poses, the straight-line check, corridor seeds, refinement levels and the certificate. Green paths are certified; red bars show which clearance rule a rejected path broke.']
+      map: ['voxel map and execution', "Orange: obstacles. White: the arm's collision points. Yellow: certified path; pink: where the hand went. Agent waits compressed."],
+      trace: ['TRACE planning', 'One panel per transit request. Green: certified paths; red: the clearance rule a rejected path broke.']
     };
     const state = { ep: 'microwave', view: 'map' };
     const show = () => {
