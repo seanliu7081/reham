@@ -26,6 +26,10 @@
     }
   }
 
+  // Teaser: autoplays muted; with reduced motion it waits for the play button.
+  const teaser = document.getElementById('teaser-video');
+  if (teaser && still) { teaser.autoplay = false; teaser.pause(); }
+
   // Inside-the-harness player: one video, chosen by episode and view.
   const inside = document.getElementById('inside-video');
   if (inside) {
