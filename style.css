@@ -245,3 +245,12 @@ h3 { font-size: 21px; line-height: 1.3; letter-spacing: -.4px; margin: 0 0 10px;
 @media (max-width: 760px) {
   .beyond-items { grid-template-columns: 1fr; }
 }
+
+/* Mystery failure case */
+.tag-stop { color: var(--stop); }
+.clip .bad { color: var(--stop); font-weight: 600; }
+.clips.fail-row { grid-template-columns: 1.67fr 1fr; }
+.clip.still img { width: 100%; border-radius: 8px; }
+@media (max-width: 760px) {
+  .clips.fail-row { grid-template-columns: 1fr; }
+}

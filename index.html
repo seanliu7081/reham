@@ -230,7 +230,15 @@
     <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/mystery-hinge.jpg" aria-label="External and wrist views: the arm opens a hinged cabinet door along an arc"><source src="assets/videos/mystery-hinge.mp4" type="video/mp4"></video><figcaption><strong>It was a hinge</strong><span class="facts">Stalled after 15 mm, then arc steps · 10 queries · <span class="ok">opened, no collisions</span></span></figcaption></figure>
     <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/mystery-slide.jpg" aria-label="External and wrist views: the arm slides a cabinet door open along its rail"><source src="assets/videos/mystery-slide.mp4" type="video/mp4"></video><figcaption><strong>It was a slide</strong><span class="facts">Drifted 7 mm along the rail, then followed it · 9 queries · <span class="ok">opened, no collisions</span></span></figcaption></figure>
   </div>
-  <p class="note">Simulation, live agent, 1×; agent thinking time cut.</p>
+
+  <div class="sub">
+    <div class="sub-head"><span class="tag tag-stop">FAILURE CASE</span><h3>A hidden latch it never found.</h3><p>A third cabinet looks the same, but a pin behind the door locks it. Pushing a small tab down frees the pin. The agent grasped and pulled six times, never tried the tab, and stopped on its own.</p></div>
+    <div class="clips fail-row">
+      <figure class="clip"><video muted loop playsinline preload="none" width="640" height="320" poster="assets/videos/mystery-latch.jpg" aria-label="External and wrist views: the arm grasps and pulls a latched cabinet door again and again; the door stays shut"><source src="assets/videos/mystery-latch.mp4" type="video/mp4"></video><figcaption><strong>It was latched</strong><q>Stop rather than apply more force against unexplained resistance.</q><span class="facts">The agent's last reply · 70 queries · <span class="bad">not opened</span>, no collisions · 4×</span></figcaption></figure>
+      <figure class="clip still"><a class="figure-link" href="assets/img/latch-tab.webp" aria-label="Enlarge the latch tab still"><img src="assets/img/latch-tab.webp" width="1024" height="856" loading="lazy" alt="Wrist camera view during the failed run: the gripper holds the door handle while a small grey tab higher up on the same door goes untouched. Annotation: push this tab down 12 mm."></a><figcaption><strong>What would have opened it</strong><span class="facts">Push the tab down 12 mm: the pin slides out of the top panel.</span></figcaption></figure>
+    </div>
+  </div>
+  <p class="note">Simulation, live agent; 2× unless marked, agent thinking time cut. The failure run used a gentler grip-release setting.</p>
 </section>
 
 <section id="robots" class="section wrap">
